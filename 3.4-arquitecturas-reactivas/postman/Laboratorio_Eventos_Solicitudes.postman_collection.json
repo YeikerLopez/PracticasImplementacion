@@ -1,0 +1,265 @@
+{
+  "info": {
+    "name": "Laboratorio 3.4 – Eventos y reacciones (Yeiker Lopez)",
+    "description": "POST /api/solicitudes publica SolicitudCreada; RegistrarAuditoria y NotificarResponsable reaccionan.\nModo síncrono: QUEUE_CONNECTION=sync. Modo cola: QUEUE_CONNECTION=database y \"php artisan queue:work\" en otra terminal.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "solicitud1",
+      "value": ""
+    },
+    {
+      "key": "solicitud2",
+      "value": ""
+    },
+    {
+      "key": "solicitudReclamo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Crear solicitud (soporte)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Publicó el evento SolicitudCreada con la misma correlación', () => {",
+              "  pm.expect(pm.response.json().evento.nombre).to.eql('SolicitudCreada');",
+              "  pm.expect(pm.response.json().evento.correlationId).to.eql('sol-001');",
+              "});",
+              "pm.collectionVariables.set('solicitud1', pm.response.json().solicitud.id);",
+              "console.log('Modo de los suscriptores:', pm.response.json().reacciones.modo);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asunto\": \"No puedo ver el estado de mi pedido\",\n  \"descripcion\": \"Pedido 1001\",\n  \"categoria\": \"soporte\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{api}}/solicitudes"
+      }
+    },
+    {
+      "name": "2. Crear solicitud (devoluciones)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Publicó el evento SolicitudCreada con la misma correlación', () => {",
+              "  pm.expect(pm.response.json().evento.nombre).to.eql('SolicitudCreada');",
+              "  pm.expect(pm.response.json().evento.correlationId).to.eql('sol-002');",
+              "});",
+              "pm.collectionVariables.set('solicitud2', pm.response.json().solicitud.id);",
+              "console.log('Modo de los suscriptores:', pm.response.json().reacciones.modo);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-002"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asunto\": \"Quiero devolver un mouse defectuoso\",\n  \"categoria\": \"devoluciones\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{api}}/solicitudes"
+      }
+    },
+    {
+      "name": "3. Reacciones de la solicitud 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Los dos suscriptores reaccionaron', () => {",
+              "  pm.expect(pm.response.json().reacciones.RegistrarAuditoria.estado).to.eql('ejecutada');",
+              "  pm.expect(pm.response.json().reacciones.NotificarResponsable.estado).to.eql('ejecutada');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "En modo cola, envíela cuando el worker ya procesó los trabajos.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api}}/solicitudes/{{solicitud1}}"
+      }
+    },
+    {
+      "name": "4. Fallo de validación: sin asunto (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 422', () => pm.response.to.have.status(422));",
+              "pm.test('Indica que falta el asunto', () => pm.expect(pm.response.json().errors.asunto[0]).to.eql('El asunto es obligatorio.'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-003"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descripcion\": \"Me olvidé del asunto\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{api}}/solicitudes"
+      }
+    },
+    {
+      "name": "5. Caso de fallo: categoría sin responsable",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const codigo = pm.response.code;",
+              "pm.test('201 en modo cola o 500 en modo síncrono', () => pm.expect([201, 500]).to.include(codigo));",
+              "// En los dos modos la solicitud quedó guardada: se toma su id para consultar las reacciones.",
+              "pm.collectionVariables.set('solicitudReclamo', codigo === 201 ? pm.response.json().solicitud.id : pm.response.json().solicitudId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Modo cola: 201 y la notificación falla aparte (reintentos y failed_jobs) mientras la auditoría se registra. Modo síncrono: 500.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "sol-004"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asunto\": \"Me cobraron dos veces el pedido\",\n  \"categoria\": \"reclamos\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{api}}/solicitudes"
+      }
+    },
+    {
+      "name": "6. Reacciones de la solicitud de reclamos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Modo cola: auditoría ejecutada y notificación pendiente o fallida (hasta asignar el responsable y ejecutar queue:retry all).",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api}}/solicitudes/{{solicitudReclamo}}"
+      }
+    }
+  ]
+}

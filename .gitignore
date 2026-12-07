@@ -1,0 +1,12 @@
+# Informes Word de las prácticas: se entregan aparte, nunca van al repositorio
+*.docx
+~$*
+
+# Configuración local y dependencias (cada proyecto Laravel tiene además su propio .gitignore)
+.env
+vendor/
+node_modules/
+
+# Sistema
+Thumbs.db
+.DS_Store
