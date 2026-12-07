@@ -54,6 +54,7 @@ class SolicitudesEventosTest extends TestCase
         Event::fake([SolicitudCreada::class]);
 
         $respuesta = $this->crear([], 'sol-prueba-1')->assertStatus(201)
+            ->assertJsonPath('solicitud.estado', 'registrada')
             ->assertJsonPath('evento.nombre', 'SolicitudCreada')
             ->assertJsonPath('evento.correlationId', 'sol-prueba-1');
 

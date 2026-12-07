@@ -14,6 +14,9 @@ class Solicitud extends Model
 
     protected $fillable = ['asunto', 'descripcion', 'categoria', 'estado', 'correlation_id'];
 
+    /** Igual al valor por defecto de la migración, para que la respuesta 201 ya lo muestre. */
+    protected $attributes = ['estado' => 'registrada'];
+
     /** Reacción del suscriptor RegistrarAuditoria. */
     public function auditoria(): HasMany
     {
