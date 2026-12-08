@@ -1,0 +1,2 @@
+# Variables reales de docker compose (APP_KEY y contraseña de PostgreSQL)
+.env
