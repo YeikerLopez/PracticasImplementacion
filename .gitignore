@@ -2,8 +2,21 @@
 *.docx
 ~$*
 
-# Configuración local y dependencias (cada proyecto Laravel tiene además su propio .gitignore)
+# Configuración local, secretos y datos. Cada proyecto Laravel tiene además su propio .gitignore,
+# pero en la rama de OTRA práctica esa carpeta queda sin él: estas reglas la protegen igual.
 .env
+.env.*
+!.env.example
+!.env.*.example
+*.sqlite
+.phpunit.result.cache
+**/bootstrap/cache/*.php
+**/storage/logs/*.log
+**/storage/framework/views/*.php
+**/storage/framework/sessions/*
+**/storage/framework/cache/data/*
+
+# Dependencias
 vendor/
 node_modules/
 
