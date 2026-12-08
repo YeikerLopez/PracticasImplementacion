@@ -1,0 +1,28 @@
+# Lo que NO entra a la imagen.
+
+# Secretos y configuración local: llegan en tiempo de ejecución con --env-file.
+.env
+.env.*
+
+# Dependencias del equipo local: la etapa de Composer instala las de producción.
+vendor
+node_modules
+bootstrap/cache/*.php
+
+# Datos y archivos generados: no deben quedar dentro de la imagen.
+database/*.sqlite
+database/datos
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+.phpunit.result.cache
+
+# Solo sirven para desarrollar y documentar.
+.git
+tests
+phpunit.xml
+docs
+postman
+*.docx
+README.md
