@@ -3,6 +3,8 @@
 **Estudiante:** Yeiker Lopez · IS-803 Integración e Implementación de Software · 8vo "A" · ULEAM
 Réplica del laboratorio de la guía del Grupo 04: **un pipeline de CI en GitHub Actions** que instala las dependencias de la API Laravel (la misma de la práctica 4.1), valida la sintaxis y ejecuta las pruebas en cada cambio.
 
+![Pipeline](docs/pipeline-ci.png)
+
 ## El pipeline
 
 Archivo: [`.github/workflows/ci-4.2.yml`](../.github/workflows/ci-4.2.yml). Está en la raíz del repositorio porque GitHub solo lee los workflows de `.github/workflows`.
