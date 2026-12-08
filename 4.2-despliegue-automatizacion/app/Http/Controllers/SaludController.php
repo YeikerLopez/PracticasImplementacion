@@ -37,6 +37,6 @@ class SaludController extends Controller
 
         return $fallos
             ? response()->json(['status' => 'error', 'fallos' => $fallos], 503, [], self::JSON_LEGIBLE)
-            : response()->json(['status' => 'ok']);
+            : response()->json(['estado' => 'ok']);
     }
 }
