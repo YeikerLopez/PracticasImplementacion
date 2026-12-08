@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Práctica 4.1 – API en Docker (Yeiker Lopez)",
+    "description": "Funciona igual fuera del contenedor (php artisan serve) y dentro (docker run -p 8000:8000 --env-file .env.docker is803-api:v1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api",
+      "value": "http://localhost:8000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Salud (GET /api/health)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('El cuerpo es exactamente {\"status\":\"ok\"}', () => pm.expect(pm.response.json()).to.eql({ status: 'ok' }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "200 {\"status\":\"ok\"}; 503 con el motivo si faltan variables o base de datos.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api}}/health"
+      }
+    },
+    {
+      "name": "2. Dónde se ejecuta (GET /api/entorno)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "console.log('¿En contenedor?', pm.response.json().enContenedor, '· hostname:', pm.response.json().hostname);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Dentro del contenedor: enContenedor true, Linux, PHP 8.3 y el ID del contenedor como hostname.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api}}/entorno"
+      }
+    },
+    {
+      "name": "3. Registrar visita (POST /api/visitas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+              "pm.test('Devuelve el total de visitas', () => pm.expect(typeof pm.response.json().totalVisitas).to.eql('number'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Escribe una fila en la base: sirve para comprobar la persistencia con y sin volumen.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api}}/visitas"
+      }
+    }
+  ]
+}
