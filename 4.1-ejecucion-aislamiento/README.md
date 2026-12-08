@@ -44,7 +44,25 @@ curl http://localhost:8000/api/health          # en otra terminal
 curl http://localhost:8000/api/entorno
 ```
 
-**3. Persistencia** (la base SQLite en un volumen, fuera del contenedor):
+**3. Dos instancias de la misma imagen** (consigna del docente: puertos distintos, detener una):
+
+```bash
+docker run --rm -d --name is803-api-1 -p 8001:8000 --env-file .env.docker -e INSTANCIA=api-1 is803-api:v1
+docker run --rm -d --name is803-api-2 -p 8002:8000 --env-file .env.docker -e INSTANCIA=api-2 is803-api:v1
+docker ps --filter name=is803-api
+curl http://localhost:8001/api/health          # 200 {"status":"ok"}
+curl http://localhost:8002/api/health          # 200 {"status":"ok"}
+curl http://localhost:8001/api/entorno         # "instancia":"api-1" y su hostname (ID del contenedor)
+curl http://localhost:8002/api/entorno         # "instancia":"api-2" y otro hostname
+docker stop is803-api-1
+curl http://localhost:8001/api/health          # ya no responde (curl: error 7)
+curl http://localhost:8002/api/health          # sigue respondiendo 200
+docker stop is803-api-2
+```
+
+En PowerShell use `curl.exe`, porque `curl` es un alias de `Invoke-WebRequest`.
+
+**4. Persistencia** (opcional; la base SQLite en un volumen, fuera del contenedor):
 
 ```bash
 docker run --rm -d --name is803-api -p 8000:8000 --env-file .env.docker -v is803-datos:/app/database/datos is803-api:v1

@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Práctica 4.1: nombre de la instancia, para distinguir contenedores de la misma imagen
+    // (docker run ... -e INSTANCIA=api-1). Fuera de Docker queda en "local".
+    'instancia' => env('INSTANCIA', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

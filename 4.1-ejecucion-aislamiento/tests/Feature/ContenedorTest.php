@@ -48,8 +48,11 @@ class ContenedorTest extends TestCase
 
     public function test_entorno_indica_donde_se_ejecuta_la_api(): void
     {
+        config(['app.instancia' => 'api-prueba']); // en Docker llega con -e INSTANCIA=...
+
         $this->getJson('/api/entorno')
             ->assertOk()
+            ->assertJsonPath('instancia', 'api-prueba')
             ->assertJsonPath('enContenedor', false)
             ->assertJsonPath('php', PHP_VERSION)
             ->assertJsonPath('hostname', gethostname())

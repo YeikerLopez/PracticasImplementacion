@@ -26,6 +26,7 @@ class EntornoController extends Controller
         }
 
         return response()->json([
+            'instancia' => config('app.instancia'),
             'enContenedor' => file_exists('/.dockerenv'),
             'hostname' => gethostname(),
             'sistema' => PHP_OS_FAMILY,
